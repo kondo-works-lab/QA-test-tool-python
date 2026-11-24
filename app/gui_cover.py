@@ -264,8 +264,8 @@ class App:
         buttons = ttk.Frame(tab)
         buttons.grid(row=1, column=2, rowspan=2, sticky="n", padx=(24, 0))
         for text, command in (("承認者 押印", self.on_approver_stamp), ("担当者 押印", self.on_charge_stamp),
-                              ("保存（Ctrl+S）", self.save), ("表紙削除", self.on_clear_cover),
-                              ("一括削除", self.on_clear_all), ("管理", self.on_admin)):
+                              ("保存（Ctrl+S）", self.save), ("一括削除", self.on_clear_all),
+                              ("管理", self.on_admin)):
             ttk.Button(buttons, text=text, command=command, width=16).pack(pady=3)
 
         # 検査の一覧
@@ -454,12 +454,6 @@ class App:
     # -----------------------------------------------------------
     # 削除
     # -----------------------------------------------------------
-    def on_clear_cover(self) -> None:
-        if self.dialogs.ask_yes_no("表紙削除", inspection.CONFIRM_CLEAR_COVER):
-            inspection.clear_cover(self.cover)
-            self.date_var.set("")
-            self.refresh()
-
     def on_clear_all(self) -> None:
         if self.dialogs.ask_yes_no("一括削除", inspection.CONFIRM_CLEAR_ALL):
             inspection.clear_all(self.cover)

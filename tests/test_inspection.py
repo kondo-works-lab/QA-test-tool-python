@@ -7,7 +7,7 @@ import pytest
 from app import db, inspection, stamp
 from app.inspection import (
     INFO, WARNING, apply_approver_stamp, apply_charge_stamp, apply_inspector_stamp, change_lot,
-    change_product, clear_all, clear_cover, clear_detail, find_product_candidates, has_unsaved_input,
+    change_product, clear_all, clear_detail, find_product_candidates, has_unsaved_input,
     on_detail_changed, parse_date, problem_rows, snapshot, validate_product_master,
 )
 from app.save import CoverInput
@@ -206,13 +206,13 @@ class TestChange:
         assert cover.approver == ""
         assert cover.details[0].inspector == "田中"
 
-    def test_表紙削除と一括削除(self, master):
-        for clear in (clear_cover, clear_all):
-            cover = CoverInput("ZZTEST-1", "L1", "量産", date(2026, 9, 1))
-            change_product(master, cover, "ZZTEST-1")
-            stamp_all_ok(master, cover)
-            clear(cover)
-            assert (cover.product, cover.lot, cover.state, cover.day, cover.details) == ("", "", "", None, [])
+    def test_一括削除(self, master):
+        cover = CoverInput("ZZTEST-1", "L1", "量産", date(2026, 9, 1))
+        change_product(master, cover, "ZZTEST-1")
+        stamp_all_ok(master, cover)
+        clear_all(cover)
+        assert (cover.product, cover.lot, cover.state, cover.day, cover.details) == ("", "", "", None, [])
+        assert (cover.approver, cover.charge) == ("", "")
 
 
 # ---------------------------------------------------------------

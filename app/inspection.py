@@ -4,7 +4,7 @@ VBA版 modCover・modDetail のイベントの動きと同じ：
 ・品名を変えたら、マスタから明細を作り直す（入力・判定・印鑑は消す）
 ・ロットを変えても、入力・判定・印鑑はそのまま
 ・押印の後に明細の入力を変えたら、その検査の判定・検査者印と、承認者印・担当者印を消す
-・明細削除／表紙削除／一括削除
+・明細削除／一括削除（VBA版の表紙削除は結果が一括削除と同じなので、一括削除にまとめた）
 画面（gui_cover.py・gui_detail.py）はこの関数を呼び、結果を表示するだけにする。
 """
 
@@ -39,10 +39,7 @@ MSG_REBUILT = "品名が変更されたため、明細を作り直しました�
 MSG_INPUT_CHANGED = "入力内容が変更されたため、判定結果と印鑑を消去しました。\nもう一度「検査者押印」を押してください。"
 CONFIRM_CLEAR_DETAIL = ("「{name}」の入力（検査項目・OK欄）と印鑑を削除します。\n"
                         "表紙のこの検査の判定結果・担当者印と、承認者印・担当者印も消えます。よろしいですか？")
-CONFIRM_CLEAR_COVER = ("表紙の入力（品名・ロット番号・状態・日付）と印鑑を削除します。\n"
-                       "品名が消えるため、明細も削除されます。よろしいですか？")
-CONFIRM_CLEAR_ALL = ("表紙と全ての明細の入力と印鑑を削除します。\n"
-                     "品名が消えるため、明細も削除されます。よろしいですか？")
+CONFIRM_CLEAR_ALL = "表紙と全ての明細の入力と印鑑を削除します。よろしいですか？"
 
 
 @dataclass(frozen=True)
@@ -246,19 +243,12 @@ def clear_detail(cover: CoverInput, index: int) -> None:
     _clear_judgement(cover, index)
 
 
-def clear_cover(cover: CoverInput) -> None:
-    """表紙削除：表紙の入力と印鑑を消す（品名が消えるので明細も消える）。"""
+def clear_all(cover: CoverInput) -> None:
+    """一括削除：表紙の入力（品名・ロット番号・状態・日付）と印鑑、全ての明細を消す。"""
     cover.product = cover.lot = cover.state = ""
     cover.day = None
     cover.details = []
     cover.approver = cover.charge = ""
-
-
-def clear_all(cover: CoverInput) -> None:
-    """一括削除：全明細の入力と印鑑を消してから、表紙削除と同じことをする。"""
-    for i in range(len(cover.details)):
-        clear_detail(cover, i)
-    clear_cover(cover)
 
 
 # ---------------------------------------------------------------
