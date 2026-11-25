@@ -163,3 +163,5 @@ qa-test-tool-python/
 ## ライセンス
 
 [MIT License](LICENSE)
+
+作者：[kondo-works-lab](https://github.com/kondo-works-lab)
