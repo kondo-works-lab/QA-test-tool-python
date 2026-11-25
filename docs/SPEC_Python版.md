@@ -110,6 +110,7 @@ qa-test-tool-python/
   icon.ico          アプリのアイコン（決定#44）
  templates/検査表テンプレート.xlsx
  tools/make_shortcut.ps1  デスクトップのショートカットを作る（決定#44）
+ tools/take_screenshots.py  README のスクリーンショットを撮る（架空のデータ・一時 DB）
  tests/             pytest
  docs/Base接続手順.md  LibreOffice Base から DB に接続する手順（6.3）
  docs/動作確認.md      全体の動作確認（段階8）の項目と結果

@@ -132,6 +132,7 @@ qa-test-tool-python/
   icon.ico          アプリのアイコン
  templates/検査表テンプレート.xlsx
  tools/make_shortcut.ps1  デスクトップのショートカットを作る
+ tools/take_screenshots.py  README のスクリーンショットを撮る（架空のデータ・一時 DB）
  tests/             pytest
  docs/              仕様書・手順書・動作確認・スクリーンショット
  requirements.txt
