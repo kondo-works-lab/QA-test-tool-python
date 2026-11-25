@@ -2,19 +2,21 @@
 
 使い方（qa-test-tool-python フォルダで実行）：
     .venv\\Scripts\\python tools\\take_screenshots.py [出力フォルダ]
-        cover.png・detail.png・admin.png・pdf.png を撮る（既定の出力先は docs/images）
+        cover.png・detail.png・admin.png を撮る（既定の出力先は docs/images）
+    .venv\\Scripts\\python tools\\take_screenshots.py --pdf
+        OK の検査表を保存して、PDF をふだんのビューアで開く（pdf.png は自分で撮る）
     .venv\\Scripts\\python tools\\take_screenshots.py --ng
         NG の検査表を保存して、Gmail の作成画面を開く（ng_mail.png は自分で撮る。自分のアドレスは塗りつぶす）
-        保存先は C:\\Users\\Public\\Documents\\QA試験_撮影用（本文に出るパスにユーザー名を出さないため）
+保存先は C:\\Users\\Public\\Documents\\QA試験_撮影用（本文や画面に出るパスにユーザー名を出さないため）。
+撮り終わったら消してかまわない。
 """
 
 from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes
-import shutil
+import os
 import sqlite3
-import subprocess
 import sys
 import tempfile
 import time
@@ -27,11 +29,11 @@ from PIL import ImageGrab
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import db, gui_cover, pdf_out  # noqa: E402
+from app import db, gui_cover  # noqa: E402
 from app.gui_admin import AdminWindow  # noqa: E402
 
 DEFAULT_OUT = ROOT / "docs" / "images"
-NG_FOLDER = Path(r"C:\Users\Public\Documents\QA試験_撮影用")
+SAVE_FOLDER = Path(r"C:\Users\Public\Documents\QA試験_撮影用")
 TODAY = date(2026, 11, 20)
 PRODUCT, LOT, STATE, DAY_TEXT = "AAA-111", "L-001", "量産", "2026/11/20"
 INSPECTOR, APPROVER, CHARGE = "鈴木 一郎", "山田 太郎", "佐藤 花子"
@@ -132,24 +134,6 @@ def capture(win: tk.Misc, path: Path) -> None:
     print(f"撮りました：{path}")
 
 
-def pdf_to_png(pdf: Path, png: Path, work: Path) -> None:
-    """PDF の1ページ目を LibreOffice（Draw）で PNG にする。"""
-    soffice = pdf_out.find_soffice()
-    if soffice is None:
-        print("LibreOffice が見つからないため、pdf.png は撮れませんでした。")
-        return
-    profile = work / "lo_profile"
-    code, out = pdf_out.run_soffice(
-        [str(soffice), f"-env:UserInstallation={profile.resolve().as_uri()}", "--headless", "--norestore",
-         "--nologo", "--nodefault", "--convert-to", "png", "--outdir", str(work), str(pdf)], timeout=120)
-    made = work / (pdf.stem + ".png")
-    if code != 0 or not made.is_file():
-        print(f"pdf.png を作れませんでした。\n{out}")
-        return
-    shutil.copyfile(made, png)
-    print(f"撮りました：{png}")
-
-
 def shoot_ok(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -173,41 +157,48 @@ def shoot_ok(out: Path) -> None:
             admin = AdminWindow(root, conn)
             capture(admin, out / "admin.png")
             admin.destroy()
-
-            app.save()
-            pdfs = list((work / "save" / "PDF").glob("*.pdf"))
-            if pdfs:
-                pdf_to_png(pdfs[0], out / "pdf.png", work)
-            else:
-                print("PDF が保存されなかったため、pdf.png は撮れませんでした。")
         finally:
             root.destroy()
             conn.close()
 
 
-def open_ng_mail() -> None:
-    NG_FOLDER.mkdir(parents=True, exist_ok=True)
+def save_to_public(ng: bool) -> None:
+    """検査表を SAVE_FOLDER に保存する。NG なら Gmail の作成画面が開く。OK なら PDF をビューアで開く。"""
+    SAVE_FOLDER.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         conn = prepare_db(work / "screenshot.db")
         root = tk.Tk()
         gui_cover.set_icon(root)
         try:
-            app = gui_cover.App(root, conn, work / "screenshot.db", dialogs=AutoDialogs(NG_FOLDER),
+            app = gui_cover.App(root, conn, work / "screenshot.db", dialogs=AutoDialogs(SAVE_FOLDER),
                                 today=lambda: TODAY)
-            fill(app, VALUES_NG)
+            fill(app, VALUES_NG if ng else VALUES_OK)
+            if not ng:
+                app.on_approver_stamp()
             app.on_charge_stamp()
             app.save()
         finally:
             root.destroy()
             conn.close()
-    print(f"Gmail の作成画面を開きました。撮り終わったら {NG_FOLDER} は消してかまいません。")
+    if ng:
+        print("Gmail の作成画面を開きました。")
+    else:
+        pdfs = sorted((SAVE_FOLDER / "PDF").glob(f"{PRODUCT}_*.pdf"))
+        if not pdfs:
+            print("PDF が保存されませんでした。")
+            return
+        os.startfile(pdfs[-1])
+        print(f"PDF を開きました：{pdfs[-1]}")
+    print(f"撮り終わったら {SAVE_FOLDER} は消してかまいません。")
 
 
 if __name__ == "__main__":
     ctypes.windll.shcore.SetProcessDpiAwareness(1)     # 表示倍率に合わせて、ウィンドウの位置を正しく取る
     if "--ng" in sys.argv[1:]:
-        open_ng_mail()
+        save_to_public(ng=True)
+    elif "--pdf" in sys.argv[1:]:
+        save_to_public(ng=False)
     else:
         args = [a for a in sys.argv[1:] if not a.startswith("--")]
         shoot_ok(Path(args[0]) if args else DEFAULT_OUT)
