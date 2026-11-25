@@ -73,10 +73,12 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 
 # 起動
-.venv\Scripts\python main.py
+.venv\Scripts\python qa_test.py
 ```
 
-初めて起動すると、`main.py` と同じフォルダに DB（`QA試験DB.db`）が作られます。
+初めて起動すると、`qa_test.py` と同じフォルダに DB（`QA試験DB.db`）が作られます。
+
+`powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` を実行すると、アプリのアイコン付きのショートカットがデスクトップにでき、ダブルクリックで起動できます。
 
 ---
 
@@ -114,7 +116,7 @@ Base から JDBC（sqlite-jdbc）で `QA試験DB.db` に接続すると、全テ
 
 ```
 qa-test-tool-python/
- main.py            起動
+ qa_test.py         起動
  app/
   gui_cover.py      表紙画面
   gui_detail.py     明細画面
@@ -127,7 +129,9 @@ qa-test-tool-python/
   save.py           保存・ファイル名（【NG】・_n回目）
   db.py             SQLite（全テーブル）
   mail.py           Gmail の下書き
+  icon.ico          アプリのアイコン
  templates/検査表テンプレート.xlsx
+ tools/make_shortcut.ps1  デスクトップのショートカットを作る
  tests/             pytest
  docs/              仕様書・手順書・動作確認・スクリーンショット
  requirements.txt

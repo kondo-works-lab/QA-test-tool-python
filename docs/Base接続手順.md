@@ -12,7 +12,7 @@ QA試験 Python版の DB（`QA試験DB.db`、SQLite）に LibreOffice Base か�
 ---
 
 ## 全体の流れ
-1. アプリ（`main.py`）を1回起動して閉じる（DB を作り、Base と一緒に使える WAL 方式にする）
+1. アプリ（`qa_test.py`）を1回起動して閉じる（DB を作り、Base と一緒に使える WAL 方式にする）
 2. sqlite-jdbc の jar をダウンロードする（PC に1回だけ）
 3. LibreOffice の Java の設定をする（PC に1回だけ）
 4. Base で接続ファイル `QA試験DB接続.odb` を作る（1回だけ）
@@ -21,7 +21,7 @@ QA試験 Python版の DB（`QA試験DB.db`、SQLite）に LibreOffice Base か�
 ---
 
 ## 1. アプリを1回起動して閉じる
-`.venv\Scripts\python main.py` で起動し、何もせずに閉じます。
+`.venv\Scripts\python qa_test.py` で起動し、何もせずに閉じます。
 `QA試験DB.db` が作られ、WAL 方式（Base が読んでいる間もアプリが保存できる方式）に設定されます。
 
 ---
@@ -70,7 +70,7 @@ LibreOffice の JDBC の接続には、**64bit の Java** が必要です（作�
 4. 「**クラスのテスト**」を押し、「JDBC ドライバーが正常に読み込まれました」と出ることを確かめて「次へ」。
 5. ユーザー名は空欄のまま、「**接続のテスト**」を押して、成功と出ることを確かめて「次へ」。
 6. 「はい、データベースを登録します」は**いいえ**を選び、「データベースを開いて編集」にチェックして「完了」。
-7. 保存先は、`QA試験DB.db` と同じフォルダ（`main.py` と同じ場所）にし、名前を `QA試験DB接続.odb` にして保存します。
+7. 保存先は、`QA試験DB.db` と同じフォルダ（`qa_test.py` と同じ場所）にし、名前を `QA試験DB接続.odb` にして保存します。
    - `QA試験DB接続.odb` は PC ごとの設定を含むため、Git には入りません（`.gitignore`）。
 8. **結果セットの設定をする（必ず行う）**：上のメニューの「**編集**」→「**データベース**」→「**詳細設定...**」を開き、
    「特別な設定」の中の **結果セットの種類をデータベースドライバーに合わせる項目**（英語版：「Respect the result set type from the database driver」）に

@@ -39,6 +39,7 @@ MSG_NO_STAMPS = "電子印鑑が登録されていません。「管理」ボタ
 MSG_MASTER_CHANGED = ("今の品名のマスタが変わりました。\n"
                       "明細に反映するには、品名を入れ直してください（入力・判定・印鑑は消えます）。\n"
                       "検査者押印は、変わったマスタで判定します。")
+ICON_PATH = Path(__file__).resolve().parent / "icon.ico"   # ウィンドウ左上とタスクバーのアイコン
 CANDIDATE_TITLE = "品名確認"
 MSG_CANDIDATES = "品名「{product}」がマスタにありません。\n似た品名をクリックすると、その品名が入ります。"
 
@@ -599,9 +600,18 @@ class App:
         self.root.destroy()
 
 
+def set_icon(root: tk.Tk, icon_path: Path = ICON_PATH) -> None:
+    """どの画面にも同じアイコンを出す。ファイルが無い・読めないときは標準のアイコンのまま。"""
+    try:
+        root.iconbitmap(default=str(icon_path))
+    except tk.TclError:
+        pass
+
+
 def run(db_path: Path = db.DEFAULT_DB_PATH) -> None:
     """アプリを起動する。DB を開けなければメッセージを出して終わる。"""
     root = tk.Tk()
+    set_icon(root)
     try:
         conn = db.connect(db_path)
         db.init_db(conn)

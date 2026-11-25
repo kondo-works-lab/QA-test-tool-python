@@ -10,7 +10,7 @@ import pytest
 tk = pytest.importorskip("tkinter")
 
 from app import db, inspection  # noqa: E402
-from app.gui_cover import App  # noqa: E402
+from app.gui_cover import ICON_PATH, App, set_icon  # noqa: E402
 from tests.test_inspection import add_master  # noqa: E402
 
 TODAY = date(2026, 9, 2)
@@ -318,3 +318,13 @@ class TestLateMaster:
         assert app.product_var.get() == "AAA-111" and app.cover.product == "AAA-111"
         app.commit_product()                                  # もう一度確定しても作り直さない
         assert len(app.detail_frames) == 2
+
+class Testアイコン:
+    def test_アイコンのファイルがある(self):
+        assert ICON_PATH.is_file()
+
+    def test_アイコンを付けられる(self, root):
+        set_icon(root)                                        # エラーにならない
+
+    def test_ファイルが無くても起動を止めない(self, root, tmp_path):
+        set_icon(root, tmp_path / "none.ico")                # 標準のアイコンのまま

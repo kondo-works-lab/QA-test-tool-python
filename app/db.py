@@ -21,7 +21,7 @@ from app.judge import normalize_ok_ng, normalize_text, to_text
 # 定数
 # ---------------------------------------------------------------
 DB_FILE_NAME = "QA試験DB.db"
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / DB_FILE_NAME   # main.py と同じフォルダ（決定#18）
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / DB_FILE_NAME   # qa_test.py と同じフォルダ（決定#18）
 
 SQLITE_TIMEOUT_SEC = 1.0        # ロックが外れるのを SQLite が待つ時間
 BUSY_RETRY_WAIT_SEC = 5         # 使用中のとき、やり直すまで待つ時間（6.3）
