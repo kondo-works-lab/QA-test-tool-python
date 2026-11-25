@@ -57,6 +57,8 @@ class TestWorkbook:
         assert [(cs.cell(r, 2).value, cs.cell(r, 3).value, cs.cell(r, 4).value) for r in (10, 11)] == [
             (1, "耐熱テスト", "NG"), (2, "抜き取りテスト", "OK")]
         assert cs.row_dimensions[10].height == excel_out.STAMP_ROW_HEIGHT
+        assert (cs["C10"].alignment.horizontal, cs["C10"].alignment.indent) == ("left", 1)   # 検査名の余白
+        assert cs["C4"].alignment.indent == 1                                               # 品名の余白（テンプレート）
 
         ws = wb["明細_耐熱テスト"]
         assert ws["B2"].value == "１．耐熱テスト"

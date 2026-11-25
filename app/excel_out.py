@@ -58,6 +58,7 @@ COVER_DATE_CELL = "C7"
 COVER_OVERALL_CELL = "F4"
 COVER_LIST_FIRST_ROW = 10
 COVER_COL_NO, COVER_COL_NAME, COVER_COL_RESULT, COVER_COL_STAMP = 2, 3, 4, 5
+COVER_NAME_INDENT = 1        # 一覧の検査名の左の余白（テンプレートの値の欄と同じ）
 
 # 明細
 DETAIL_TITLE_CELL = "B2"
@@ -164,8 +165,11 @@ def write_cover(ws: Worksheet, form: CoverInput) -> None:
             c = ws.cell(r, col)
             c.border = _BORDER
             c.font = _font()
-            c.alignment = Alignment(vertical="center",
-                                    horizontal="center" if col in (COVER_COL_NO, COVER_COL_RESULT) else None)
+            if col == COVER_COL_NAME:       # 検査名は左の罫線にくっつかないよう、少し余白を空ける
+                c.alignment = Alignment(vertical="center", horizontal="left", indent=COVER_NAME_INDENT)
+            else:
+                c.alignment = Alignment(vertical="center",
+                                        horizontal="center" if col in (COVER_COL_NO, COVER_COL_RESULT) else None)
         ws.cell(r, COVER_COL_RESULT).font = _font(14, True, _result_color(result))
         ws.row_dimensions[r].height = STAMP_ROW_HEIGHT
 
